@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iTailor Demo - Complete Suit Design Process with Button Functionality</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #f8f6f3, #ebe9e4);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: #8B4513;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+            position: relative;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            letter-spacing: 0.1em;
+        }
+
+        .design-progress {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: rgba(255,255,255,0.8);
+            font-size: 0.9rem;
+        }
+
+        .progress-bar {
+            width: 200px;
+            height: 4px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: white;
+            width: 16.67%;
+            transition: width 0.5s ease;
+        }
+
+        /* Main Container */
+        .main-container {
+            display: flex;
+            height: calc(100vh - 70px);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 400px;
+            background: white;
+            box-shadow: 2px 0 15px rgba(0,0,0,0.1);
+            overflow-y: auto;
+            z-index: 100;
+            position: relative;
+        }
+
+        /* Step Navigation */
+        .step-navigation {
+            background: #f8f8f8;
+            padding: 15px 20px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .step-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .step-tab {
+            padding: 8px 12px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .step-tab.active {
+            background: #8B4513;
+            color: white;
+            border-color: #8B4513;
+        }
+
+        .step-tab.completed {
+            background: #5cb85c;
+            color: white;
+            border-color: #5cb85c;
+        }
+
+        /* Step Content */
+        .step-content {
+            padding: 25px;
+            min-height: calc(100vh - 200px);
+        }
+
+        .step-header {
+            margin-bottom: 25px;
+        }
+
+        .step-number {
+            color: #8B4513;
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .step-title {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .step-description {
+            color: #666;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        /* Option Grids */
+        .option-grid {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .option-grid-2 { grid-template-columns: repeat(2, 1fr); }
+        .option-grid-3 { grid-template-columns: repeat(3, 1fr); }
+        .option-grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+        .option-card {
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #fafafa;
+            position: relative;
+        }
+
+        .option-card:hover {
+            border-color: #8B4513;
+            background: #f5f5f5;
+            transform: translateY(-2px);
+        }
+
+        .option-card.selected {
+            border-color: #8B4513;
+            background: #8B4513;
+            color: white;
+        }
+
+        .option-card .icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .option-card .title {
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .option-card .description {
+            font-size: 0.75rem;
+            opacity: 0.8;
+        }
+
+        /* Button Preview Section - NEW */
+        .button-preview {
+            background: #f0f7ff;
+            border: 1px solid #d0e7ff;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .preview-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #333;
+            font-size: 0.9rem;
+        }
+
+        .preview-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .preview-button {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #444;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            transition: all 0.3s;
+        }
+
+        .preview-description {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        /* Fabric Swatches */
+        .fabric-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .fabric-swatch {
+            width: 50px;
+            height: 50px;
+            border-radius: 6px;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .fabric-swatch:hover {
+            transform: scale(1.1);
+            border-color: #8B4513;
+        }
+
+        .fabric-swatch.selected {
+            border-color: #8B4513;
+            box-shadow: 0 4px 15px rgba(139, 69, 19, 0.3);
+        }
+
+        .fabric-swatch::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            color: white;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: transform 0.2s;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .fabric-swatch.selected::after {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        /* Fabric Details */
+        .fabric-details {
+            background: #f8f8f8;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .fabric-name {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .fabric-specs {
+            color: #666;
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+
+        /* Navigation Buttons */
+        .step-navigation-btns {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-between;
+            padding: 20px 25px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .nav-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .nav-btn.back {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .nav-btn.back:hover {
+            background: #e0e0e0;
+        }
+
+        .nav-btn.next {
+            background: #8B4513;
+            color: white;
+            min-width: 100px;
+        }
+
+        .nav-btn.next:hover {
+            background: #7a3d11;
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* 3D Viewer */
+        .viewer-area {
+            flex: 1;
+            position: relative;
+            background: linear-gradient(135deg, #f8f6f3, #ebe9e4);
+        }
+
+        #canvas-container {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Price Display */
+        .price-display {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 20px 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            text-align: center;
+            min-width: 150px;
+        }
+
+        .price-label {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .price-amount {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #8B4513;
+        }
+
+        .price-breakdown {
+            font-size: 0.75rem;
+            color: #888;
+            margin-top: 8px;
+        }
+
+        /* View Controls */
+        .view-controls {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .view-btn {
+            width: 50px;
+            height: 50px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.9);
+            color: #333;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            font-size: 1.2rem;
+        }
+
+        .view-btn:hover {
+            background: white;
+            transform: translateY(-2px);
+        }
+
+        /* Summary Panel */
+        .summary-panel {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            max-width: 300px;
+        }
+
+        .summary-title {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+        }
+
+        .summary-label {
+            color: #666;
+        }
+
+        .summary-value {
+            font-weight: 500;
+            color: #333;
+        }
+
+        /* Hidden class */
+        .hidden {
+            display: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: 50vh;
+            }
+            
+            .fabric-grid {
+                grid-template-columns: repeat(8, 1fr);
+            }
+            
+            .option-grid-3 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="logo">iTailor</div>
+        <div class="design-progress">
+            <span>Design Progress:</span>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <span id="progress-text">Step 1 of 6</span>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- Step Navigation Tabs -->
+            <div class="step-navigation">
+                <div class="step-tabs">
+                    <div class="step-tab active" data-step="1">Fabric</div>
+                    <div class="step-tab" data-step="2">Buttons</div>
+                    <div class="step-tab" data-step="3">Lapels</div>
+                    <div class="step-tab" data-step="4">Pockets</div>
+                    <div class="step-tab" data-step="5">Pants</div>
+                    <div class="step-tab" data-step="6">Final</div>
+                </div>
+            </div>
+
+            <!-- Step Content -->
+            <div class="step-content">
+                <!-- Step 1: Fabric Selection -->
+                <div class="step-section" id="step-1">
+                    <div class="step-header">
+                        <div class="step-number">Step 1</div>
+                        <div class="step-title">Choose Your Fabric</div>
+                        <div class="step-description">Select from our premium collection of suit fabrics</div>
+                    </div>
+
+                    <div class="fabric-grid">
+                        <div class="fabric-swatch selected" style="background: #2c2c2c;" data-fabric="charcoal" data-name="Charcoal Wool" data-price="0"></div>
+                        <div class="fabric-swatch" style="background: #1a1a2e;" data-fabric="navy" data-name="Navy Wool" data-price="0"></div>
+                        <div class="fabric-swatch" style="background: #000000;" data-fabric="black" data-name="Black Wool" data-price="25"></div>
+                        <div class="fabric-swatch" style="background: #3e2723;" data-fabric="brown" data-name="Brown Wool" data-price="0"></div>
+                        <div class="fabric-swatch" style="background: #4a0e0e;" data-fabric="burgundy" data-name="Burgundy Wool" data-price="35"></div>
+                        <div class="fabric-swatch" style="background: #1b4332;" data-fabric="green" data-name="Forest Green" data-price="45"></div>
+                        <div class="fabric-swatch" style="background: #2f4858;" data-fabric="steel" data-name="Steel Blue" data-price="20"></div>
+                        <div class="fabric-swatch" style="background: #36454f;" data-fabric="slate" data-name="Slate Grey" data-price="15"></div>
+                        <div class="fabric-swatch" style="background: linear-gradient(45deg, #333 25%, transparent 25%, transparent 75%, #333 75%), linear-gradient(45deg, #333 25%, transparent 25%, transparent 75%, #333 75%); background-size: 4px 4px; background-position: 0 0, 2px 2px; background-color: #666;" data-fabric="pinstripe" data-name="Pinstripe Grey" data-price="65"></div>
+                        <div class="fabric-swatch" style="background: repeating-linear-gradient(45deg, #2c2c2c, #2c2c2c 2px, #1a1a2e 2px, #1a1a2e 4px);" data-fabric="check" data-name="Navy Check" data-price="55"></div>
+                    </div>
+
+                    <div class="fabric-details">
+                        <div class="fabric-name" id="selected-fabric">Charcoal Wool</div>
+                        <div class="fabric-specs">
+                            Super 110s Wool Blend<br>
+                            Weight: 270g/m² | Yarn: 80/2 | Weave: Solid<br>
+                            Perfect for year-round wear
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Enhanced Button Configuration -->
+                <div class="step-section hidden" id="step-2">
+                    <div class="step-header">
+                        <div class="step-number">Step 2</div>
+                        <div class="step-title">Choose Your Buttons</div>
+                        <div class="step-description">Select button configuration and style</div>
+                    </div>
+
+                    <!-- Button Preview - NEW -->
+                    <div class="button-preview">
+                        <div class="preview-title">Button Preview</div>
+                        <div class="preview-buttons" id="button-preview">
+                            <span class="preview-button"></span>
+                            <span class="preview-button"></span>
+                        </div>
+                        <div class="preview-description" id="button-description">2 Buttons - Single Breasted</div>
+                    </div>
+
+                    <div class="option-grid option-grid-2">
+                        <div class="option-card selected" data-buttons="2-single" data-price="0">
+                            <span class="icon">◉◉</span>
+                            <div class="title">2 Buttons</div>
+                            <div class="description">Single Breasted</div>
+                        </div>
+                        <div class="option-card" data-buttons="3-single" data-price="15">
+                            <span class="icon">◉◉◉</span>
+                            <div class="title">3 Buttons</div>
+                            <div class="description">Single Breasted</div>
+                        </div>
+                        <div class="option-card" data-buttons="1-single" data-price="10">
+                            <span class="icon">◉</span>
+                            <div class="title">1 Button</div>
+                            <div class="description">Single Breasted</div>
+                        </div>
+                        <div class="option-card" data-buttons="4-double" data-price="75">
+                            <span class="icon">◉◉<br>◉◉</span>
+                            <div class="title">4 Buttons</div>
+                            <div class="description">Double Breasted</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Lapel Style -->
+                <div class="step-section hidden" id="step-3">
+                    <div class="step-header">
+                        <div class="step-number">Step 3</div>
+                        <div class="step-title">Choose Your Lapels</div>
+                        <div class="step-description">Select lapel style and width</div>
+                    </div>
+
+                    <div class="option-grid option-grid-3">
+                        <div class="option-card selected" data-lapel="notch" data-price="0">
+                            <span class="icon">📐</span>
+                            <div class="title">Notch Lapel</div>
+                            <div class="description">Classic business</div>
+                        </div>
+                        <div class="option-card" data-lapel="peak" data-price="45">
+                            <span class="icon">▲</span>
+                            <div class="title">Peak Lapel</div>
+                            <div class="description">Formal elegance</div>
+                        </div>
+                        <div class="option-card" data-lapel="shawl" data-price="85">
+                            <span class="icon">〰️</span>
+                            <div class="title">Shawl Lapel</div>
+                            <div class="description">Black tie luxury</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 4: Pocket Style -->
+                <div class="step-section hidden" id="step-4">
+                    <div class="step-header">
+                        <div class="step-number">Step 4</div>
+                        <div class="step-title">Choose Your Pockets</div>
+                        <div class="step-description">Select pocket configuration</div>
+                    </div>
+
+                    <div class="option-grid option-grid-2">
+                        <div class="option-card selected" data-pockets="flap" data-price="0">
+                            <span class="icon">📄</span>
+                            <div class="title">Flap Pockets</div>
+                            <div class="description">Traditional business</div>
+                        </div>
+                        <div class="option-card" data-pockets="jetted" data-price="25">
+                            <span class="icon">➖</span>
+                            <div class="title">Jetted Pockets</div>
+                            <div class="description">Sleek formal</div>
+                        </div>
+                        <div class="option-card" data-pockets="patch" data-price="15">
+                            <span class="icon">▢</span>
+                            <div class="title">Patch Pockets</div>
+                            <div class="description">Casual style</div>
+                        </div>
+                        <div class="option-card" data-pockets="ticket" data-price="35">
+                            <span class="icon">🎫</span>
+                            <div class="title">With Ticket Pocket</div>
+                            <div class="description">Classic detail</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 5: Pants Style -->
+                <div class="step-section hidden" id="step-5">
+                    <div class="step-header">
+                        <div class="step-number">Step 5</div>
+                        <div class="step-title">Choose Your Pants</div>
+                        <div class="step-description">Select pant style and details</div>
+                    </div>
+
+                    <div class="option-grid option-grid-2">
+                        <div class="option-card selected" data-pants="flat" data-price="0">
+                            <span class="icon">│</span>
+                            <div class="title">Flat Front</div>
+                            <div class="description">Modern slim</div>
+                        </div>
+                        <div class="option-card" data-pants="pleated" data-price="25">
+                            <span class="icon">⫸</span>
+                            <div class="title">Pleated</div>
+                            <div class="description">Classic comfort</div>
+                        </div>
+                        <div class="option-card" data-pants="cuffed" data-price="20">
+                            <span class="icon">⫷</span>
+                            <div class="title">Cuffed</div>
+                            <div class="description">Traditional finish</div>
+                        </div>
+                        <div class="option-card" data-pants="suspender" data-price="45">
+                            <span class="icon">🎽</span>
+                            <div class="title">Suspender Buttons</div>
+                            <div class="description">Vintage style</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 6: Final Review -->
+                <div class="step-section hidden" id="step-6">
+                    <div class="step-header">
+                        <div class="step-number">Step 6</div>
+                        <div class="step-title">Review Your Design</div>
+                        <div class="step-description">Final review of your custom suit</div>
+                    </div>
+
+                    <div class="fabric-details">
+                        <div class="fabric-name">Your Custom Suit Summary</div>
+                        <div class="fabric-specs" id="final-summary">
+                            <!-- Will be populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <div style="text-align: center; margin-top: 30px;">
+                        <button class="nav-btn next" style="font-size: 1.1rem; padding: 15px 40px;">
+                            ADD TO CART
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="step-navigation-btns">
+                <button class="nav-btn back" id="back-btn" disabled>BACK</button>
+                <button class="nav-btn next" id="next-btn">NEXT</button>
+            </div>
+        </div>
+
+        <!-- 3D Viewer Area -->
+        <div class="viewer-area">
+            <div id="canvas-container"></div>
+
+            <!-- Price Display -->
+            <div class="price-display">
+                <div class="price-label">Custom Tailored Suit</div>
+                <div class="price-amount" id="total-price">$249</div>
+                <div class="price-breakdown" id="price-breakdown">Base price included</div>
+            </div>
+
+            <!-- View Controls -->
+            <div class="view-controls">
+                <button class="view-btn" title="Reset View">⌂</button>
+                <button class="view-btn" title="Front View">↑</button>
+                <button class="view-btn" title="Back View">↓</button>
+                <button class="view-btn" title="Side View">→</button>
+            </div>
+
+            <!-- Summary Panel -->
+            <div class="summary-panel">
+                <div class="summary-title">Current Selection</div>
+                <div class="summary-item">
+                    <span class="summary-label">Fabric:</span>
+                    <span class="summary-value" id="summary-fabric">Charcoal Wool</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Buttons:</span>
+                    <span class="summary-value" id="summary-buttons">2 Single</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Lapels:</span>
+                    <span class="summary-value" id="summary-lapels">Notch</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Pockets:</span>
+                    <span class="summary-value" id="summary-pockets">Flap</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Pants:</span>
+                    <span class="summary-value" id="summary-pants">Flat Front</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Three.js Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+
+    <script>
+        class iTailorDesignProcess {
+            constructor() {
+                this.currentStep = 1;
+                this.totalSteps = 6;
+                this.basePrice = 249;
+                this.totalPrice = 249;
+                
+                // Enhanced configuration with button details
+                this.config = {
+                    fabric: { id: 'charcoal', name: 'Charcoal Wool', price: 0 },
+                    buttons: { 
+                        id: '2-single', 
+                        name: '2 Single', 
+                        price: 0,
+                        count: 2,
+                        type: 'single'
+                    },
+                    lapel: { id: 'notch', name: 'Notch', price: 0 },
+                    pockets: { id: 'flap', name: 'Flap', price: 0 },
+                    pants: { id: 'flat', name: 'Flat Front', price: 0 }
+                };
+
+                // Dynamic button storage
+                this.dynamicButtons = [];
+
+                this.init();
+            }
+
+            init() {
+                this.setup3D();
+                this.setupEventListeners();
+                this.loadSuitModel();
+                this.updateProgress();
+            }
+
+            setup3D() {
+                const container = document.getElementById('canvas-container');
+                
+                this.scene = new THREE.Scene();
+                this.scene.background = null;
+
+                const aspect = container.clientWidth / container.clientHeight;
+                this.camera = new THREE.PerspectiveCamera(45, aspect, 0.1, 1000);
+                this.camera.position.set(0, 5, 8);
+
+                this.renderer = new THREE.WebGLRenderer({ 
+                    antialias: true, 
+                    alpha: true 
+                });
+                this.renderer.setSize(container.clientWidth, container.clientHeight);
+                this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                this.renderer.shadowMap.enabled = true;
+                this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+                container.appendChild(this.renderer.domElement);
+
+                this.controls = new THREE.OrbitControls(this.camera, this.renderer.domElement);
+                this.controls.enableDamping = true;
+                this.controls.dampingFactor = 0.05;
+
+                this.setupLighting();
+                window.addEventListener('resize', () => this.handleResize());
+            }
+
+            setupLighting() {
+                const ambientLight = new THREE.AmbientLight(0x404040, 0.4);
+                this.scene.add(ambientLight);
+
+                const mainLight = new THREE.DirectionalLight(0xffffff, 1.0);
+                mainLight.position.set(5, 10, 5);
+                mainLight.castShadow = true;
+                this.scene.add(mainLight);
+
+                const fillLight = new THREE.DirectionalLight(0x9bb5ff, 0.5);
+                fillLight.position.set(-5, 5, 2);
+                this.scene.add(fillLight);
+            }
+
+            loadSuitModel() {
+                const loader = new THREE.GLTFLoader();
+                
+                loader.load(
+                    'scene.gltf',
+                    (gltf) => {
+                        this.suitModel = gltf.scene;
+                        
+                        // Position and scale fixes
+                        this.suitModel.position.set(0, 0, 0);
+                        this.suitModel.scale.set(1, 1, 1);
+                        
+                        const box = new THREE.Box3().setFromObject(this.suitModel);
+                        const center = box.getCenter(new THREE.Vector3());
+                        const size = box.getSize(new THREE.Vector3());
+                        
+                        this.suitModel.position.sub(center);
+                        const maxDimension = Math.max(size.x, size.y, size.z);
+                        const scale = 4 / maxDimension;
+                        this.suitModel.scale.setScalar(Math.max(scale, 0.1));
+                        
+                        this.scene.add(this.suitModel);
+                        this.applyConfiguration();
+                        
+                        // Initialize buttons after model loads - KEY ADDITION
+                        this.initializeButtons();
+                    },
+                    undefined,
+                    (error) => console.error('Error loading model:', error)
+                );
+
+                this.animate();
+            }
+
+            setupEventListeners() {
+                // Step navigation
+                document.querySelectorAll('.step-tab').forEach(tab => {
+                    tab.addEventListener('click', (e) => {
+                        const step = parseInt(e.target.dataset.step);
+                        if (step <= this.currentStep || tab.classList.contains('completed')) {
+                            this.goToStep(step);
+                        }
+                    });
+                });
+
+                // Fabric selection
+                document.querySelectorAll('.fabric-swatch').forEach(swatch => {
+                    swatch.addEventListener('click', (e) => {
+                        this.selectFabric(e.currentTarget);
+                    });
+                });
+
+                // Option cards
+                document.querySelectorAll('.option-card').forEach(card => {
+                    card.addEventListener('click', (e) => {
+                        this.selectOption(e.currentTarget);
+                    });
+                });
+
+                // Navigation buttons
+                document.getElementById('next-btn').addEventListener('click', () => {
+                    this.nextStep();
+                });
+
+                document.getElementById('back-btn').addEventListener('click', () => {
+                    this.prevStep();
+                });
+
+                // View controls
+                document.querySelectorAll('.view-btn').forEach((btn, index) => {
+                    btn.addEventListener('click', () => {
+                        switch(index) {
+                            case 0: this.resetView(); break;
+                            case 1: this.setFrontView(); break;
+                            case 2: this.setBackView(); break;
+                            case 3: this.setSideView(); break;
+                        }
+                    });
+                });
+            }
+
+            selectFabric(element) {
+                document.querySelectorAll('.fabric-swatch').forEach(s => s.classList.remove('selected'));
+                element.classList.add('selected');
+
+                const fabric = {
+                    id: element.dataset.fabric,
+                    name: element.dataset.name,
+                    price: parseInt(element.dataset.price)
+                };
+
+                this.config.fabric = fabric;
+                document.getElementById('selected-fabric').textContent = fabric.name;
+                this.updateSummary();
+                this.updatePrice();
+                this.applyConfiguration();
+            }
+
+            selectOption(element) {
+                // Remove selection from siblings
+                element.parentNode.querySelectorAll('.option-card').forEach(card => {
+                    card.classList.remove('selected');
+                });
+                element.classList.add('selected');
+
+                // Determine which step we're on
+                const stepId = document.querySelector('.step-section:not(.hidden)').id;
+                let configKey, optionData;
+
+                switch(stepId) {
+                    case 'step-2':
+                        configKey = 'buttons';
+                        const buttonConfig = element.dataset.buttons;
+                        const buttonParts = buttonConfig.split('-');
+                        const buttonCount = parseInt(buttonParts[0]);
+                        const buttonType = buttonParts[1];
+                        
+                        optionData = {
+                            id: buttonConfig,
+                            name: element.querySelector('.title').textContent,
+                            price: parseInt(element.dataset.price || 0),
+                            count: buttonCount,
+                            type: buttonType
+                        };
+                        
+                        // Update button preview and 3D buttons - KEY ADDITION
+                        this.updateButtonPreview();
+                        this.updateDynamicButtons();
+                        break;
+                    case 'step-3':
+                        configKey = 'lapel';
+                        optionData = {
+                            id: element.dataset.lapel,
+                            name: element.querySelector('.title').textContent,
+                            price: parseInt(element.dataset.price || 0)
+                        };
+                        break;
+                    case 'step-4':
+                        configKey = 'pockets';
+                        optionData = {
+                            id: element.dataset.pockets,
+                            name: element.querySelector('.title').textContent,
+                            price: parseInt(element.dataset.price || 0)
+                        };
+                        break;
+                    case 'step-5':
+                        configKey = 'pants';
+                        optionData = {
+                            id: element.dataset.pants,
+                            name: element.querySelector('.title').textContent,
+                            price: parseInt(element.dataset.price || 0)
+                        };
+                        break;
+                }
+
+                if (configKey && optionData) {
+                    this.config[configKey] = optionData;
+                    this.updateSummary();
+                    this.updatePrice();
+                    this.applyConfiguration();
+                }
+            }
+
+            // NEW BUTTON FUNCTIONALITY METHODS
+            initializeButtons() {
+                if (this.suitModel) {
+                    this.updateDynamicButtons();
+                    this.updateButtonPreview();
+                }
+            }
+  // Find this method in your <script> section (around line 600-700)
+updateDynamicButtons() {
+    this.removeExistingButtons();
+    
+    if (!this.suitModel) return;
+
+    const buttonConfig = this.config.buttons;
+    const buttonCount = buttonConfig.count;
+    const isDouble = buttonConfig.type === 'double';
+
+    // 🎯 ADD THESE MANUAL ALIGNMENT VALUES HERE:
+    const VERTICAL_START = 3.7;      // Higher = buttons move up
+    const VERTICAL_SPACING = 0.1;    // Smaller = buttons closer together  
+    const HORIZONTAL_OFFSET = 0.06;  // Adjust left/right position
+    const DEPTH_OFFSET = 0.04;       // Distance from jacket surface
+
+    const buttonGeometry = new THREE.CylinderGeometry(0.018, 0.018, 0.008, 16);
+    const buttonMaterial = new THREE.MeshStandardMaterial({ 
+        color: 0x333333, 
+        metalness: 0.9, 
+        roughness: 0.1 
+    });
+
+    const modelBox = new THREE.Box3().setFromObject(this.suitModel);
+    const modelCenter = modelBox.getCenter(new THREE.Vector3());
+    const modelSize = modelBox.getSize(new THREE.Vector3());
+
+    for (let i = 0; i < buttonCount; i++) {
+        const button = new THREE.Mesh(buttonGeometry, buttonMaterial.clone());
+        
+        let xPos, yPos, zPos;
+        
+        if (isDouble) {
+            xPos = modelCenter.x + (side === 0 ? -modelSize.x * 0.15 : modelSize.x * 0.15);
+            yPos = modelCenter.y + modelSize.y * VERTICAL_START - (row * modelSize.y * VERTICAL_SPACING);
+            zPos = modelBox.max.z + DEPTH_OFFSET;
+        } else {
+            // 🎯 REPLACE YOUR OLD POSITIONING WITH THIS:
+            xPos = modelCenter.x + modelSize.x * HORIZONTAL_OFFSET;
+            yPos = modelCenter.y + modelSize.y * VERTICAL_START - (i * modelSize.y * VERTICAL_SPACING);
+            zPos = modelBox.max.z + DEPTH_OFFSET;
+        }
+        
+        button.position.set(xPos, yPos, zPos);
+        button.name = `dynamic_button_${i}`;
+        button.castShadow = true;
+        button.receiveShadow = true;
+        
+        this.suitModel.add(button);
+        this.dynamicButtons.push(button);
+    }
+
+    console.log(`✅ Created ${buttonCount} buttons with manual alignment`);
+}
+
+// Add this fallback method for when jacket mesh isn't found
+createButtonsWithDefaultPositioning() {
+    const buttonConfig = this.config.buttons;
+    const buttonCount = buttonConfig.count;
+    const isDouble = buttonConfig.type === 'double';
+
+    const buttonGeometry = new THREE.CylinderGeometry(0.015, 0.015, 0.006, 16);
+    const buttonMaterial = new THREE.MeshStandardMaterial({ 
+        color: 0x333333, 
+        metalness: 0.9, 
+        roughness: 0.1 
+    });
+
+    for (let i = 0; i < buttonCount; i++) {
+        const button = new THREE.Mesh(buttonGeometry, buttonMaterial.clone());
+        
+        let xOffset, yOffset, zOffset = 0.05; // Default z position
+        
+        if (isDouble) {
+            const side = i % 2;
+            const row = Math.floor(i / 2);
+            xOffset = side === 0 ? -0.08 : 0.08;
+            yOffset = 0.3 - (row * 0.12);
+        } else {
+            xOffset = 0.02; // Slightly right of center for single-breasted
+            yOffset = 0.25 - (i * 0.08);
+        }
+        
+        button.position.set(xOffset, yOffset, zOffset);
+        button.name = `dynamic_button_${i}`;
+        button.castShadow = true;
+        button.receiveShadow = true;
+        
+        this.suitModel.add(button);
+        this.dynamicButtons.push(button);
+    }
+}
+
+            removeExistingButtons() {
+                this.dynamicButtons.forEach(button => {
+                    if (button.parent) {
+                        button.parent.remove(button);
+                    }
+                });
+                this.dynamicButtons = [];
+            }
+
+            updateButtonPreview() {
+                const container = document.getElementById('button-preview');
+                const description = document.getElementById('button-description');
+                const buttonConfig = this.config.buttons;
+                
+                // Clear existing preview
+                container.innerHTML = '';
+                
+                // Create preview buttons
+                for (let i = 0; i < buttonConfig.count; i++) {
+                    const previewButton = document.createElement('span');
+                    previewButton.className = 'preview-button';
+                    container.appendChild(previewButton);
+                }
+                
+                // Update description
+                description.textContent = `${buttonConfig.count} Buttons - ${buttonConfig.type === 'double' ? 'Double' : 'Single'} Breasted`;
+            }
+
+            updateSummary() {
+                document.getElementById('summary-fabric').textContent = this.config.fabric.name;
+                document.getElementById('summary-buttons').textContent = this.config.buttons.name;
+                document.getElementById('summary-lapels').textContent = this.config.lapel.name;
+                document.getElementById('summary-pockets').textContent = this.config.pockets.name;
+                document.getElementById('summary-pants').textContent = this.config.pants.name;
+            }
+
+            updatePrice() {
+                this.totalPrice = this.basePrice + 
+                    this.config.fabric.price + 
+                    this.config.buttons.price + 
+                    this.config.lapel.price + 
+                    this.config.pockets.price + 
+                    this.config.pants.price;
+
+                document.getElementById('total-price').textContent = `$${this.totalPrice}`;
+
+                const addons = this.totalPrice - this.basePrice;
+                document.getElementById('price-breakdown').textContent = 
+                    addons > 0 ? `Base: $${this.basePrice} + Upgrades: $${addons}` : 'Base price included';
+            }
+
+            updateProgress() {
+                const progress = (this.currentStep / this.totalSteps) * 100;
+                document.getElementById('progress-fill').style.width = progress + '%';
+                document.getElementById('progress-text').textContent = `Step ${this.currentStep} of ${this.totalSteps}`;
+
+                // Update step tabs
+                document.querySelectorAll('.step-tab').forEach((tab, index) => {
+                    tab.classList.remove('active', 'completed');
+                    const stepNum = index + 1;
+                    if (stepNum === this.currentStep) {
+                        tab.classList.add('active');
+                    } else if (stepNum < this.currentStep) {
+                        tab.classList.add('completed');
+                    }
+                });
+
+                // Update navigation buttons
+                document.getElementById('back-btn').disabled = this.currentStep === 1;
+                const nextBtn = document.getElementById('next-btn');
+                if (this.currentStep === this.totalSteps) {
+                    nextBtn.textContent = 'ADD TO CART';
+                } else {
+                    nextBtn.textContent = 'NEXT';
+                }
+            }
+
+            goToStep(step) {
+                if (step < 1 || step > this.totalSteps) return;
+
+                // Hide current step
+                document.querySelectorAll('.step-section').forEach(section => {
+                    section.classList.add('hidden');
+                });
+
+                // Show target step
+                document.getElementById(`step-${step}`).classList.remove('hidden');
+
+                this.currentStep = step;
+                this.updateProgress();
+
+                // Update final summary on last step
+                if (step === this.totalSteps) {
+                    this.updateFinalSummary();
+                }
+
+                // Update button preview when entering step 2
+                if (step === 2) {
+                    this.updateButtonPreview();
+                }
+            }
+
+            nextStep() {
+                if (this.currentStep < this.totalSteps) {
+                    this.goToStep(this.currentStep + 1);
+                } else {
+                    // Add to cart functionality
+                    alert('🛒 Suit added to cart!\n\nYour custom suit configuration has been saved.\nTotal: $' + this.totalPrice);
+                }
+            }
+
+            prevStep() {
+                if (this.currentStep > 1) {
+                    this.goToStep(this.currentStep - 1);
+                }
+            }
+
+            updateFinalSummary() {
+                const summary = `
+                    Fabric: ${this.config.fabric.name}<br>
+                    Buttons: ${this.config.buttons.name}<br>
+                    Lapels: ${this.config.lapel.name}<br>
+                    Pockets: ${this.config.pockets.name}<br>
+                    Pants: ${this.config.pants.name}<br><br>
+                    <strong>Total Price: $${this.totalPrice}</strong>
+                `;
+                document.getElementById('final-summary').innerHTML = summary;
+            }
+
+            applyConfiguration() {
+                if (!this.suitModel) return;
+
+                // Apply fabric color
+                const fabricColors = {
+                    'charcoal': 0x2c2c2c,
+                    'navy': 0x1a1a2e,
+                    'black': 0x000000,
+                    'brown': 0x3e2723,
+                    'burgundy': 0x4a0e0e,
+                    'green': 0x1b4332,
+                    'steel': 0x2f4858,
+                    'slate': 0x36454f,
+                    'pinstripe': 0x666666,
+                    'check': 0x2c2c2c
+                };
+
+                const color = fabricColors[this.config.fabric.id] || 0x2c2c2c;
+
+                this.suitModel.traverse((child) => {
+                    if (child.isMesh && child.material) {
+                        const materialName = child.material.name.toLowerCase();
+                        if (materialName.includes('uniform') || 
+                            materialName.includes('fabric') || 
+                            materialName.includes('suit') ||
+                            materialName.includes('jacket') ||
+                            materialName.includes('pant')) {
+                            child.material.color.setHex(color);
+                            child.material.needsUpdate = true;
+                        }
+                    }
+                });
+            }
+
+            // Camera controls
+            resetView() {
+                this.camera.position.set(0, 5, 8);
+                this.controls.target.set(0, 0, 0);
+                this.controls.update();
+            }
+
+            setFrontView() {
+                this.camera.position.set(0, 2, 6);
+                this.controls.target.set(0, 0, 0);
+                this.controls.update();
+            }
+
+            setBackView() {
+                this.camera.position.set(0, 2, -6);
+                this.controls.target.set(0, 0, 0);
+                this.controls.update();
+            }
+
+            setSideView() {
+                this.camera.position.set(6, 2, 0);
+                this.controls.target.set(0, 0, 0);
+                this.controls.update();
+            }
+
+            handleResize() {
+                const container = document.getElementById('canvas-container');
+                const width = container.clientWidth;
+                const height = container.clientHeight;
+
+                this.camera.aspect = width / height;
+                this.camera.updateProjectionMatrix();
+                this.renderer.setSize(width, height);
+            }
+
+            animate() {
+                requestAnimationFrame(() => this.animate());
+                this.controls.update();
+                this.renderer.render(this.scene, this.camera);
+            }
+        }
+
+        // Initialize the design process
+        document.addEventListener('DOMContentLoaded', () => {
+            new iTailorDesignProcess();
+        });
+    </script>
+</body>
+</html>
